@@ -1,0 +1,6 @@
+{
+  "name": "LocPing",
+  "description": "Tự động gửi vị trí định kỳ mỗi 10 phút tới Zalo Bot API với mẫu tin tùy chỉnh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

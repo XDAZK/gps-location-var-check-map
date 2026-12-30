@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">LocPing</string>
+    <string name="app_subtitle">Báo cáo vị trí tự động qua Bot</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Tổng quan</string>
+    <string name="nav_template">Mẫu tin</string>
+    <string name="nav_logs">Lịch sử</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Status & Actions -->
+    <string name="status_running">Đang chạy nền</string>
+    <string name="status_stopped">Đã tạm dừng</string>
+    <string name="status_sending">Đang lấy GPS &amp; gửi...</string>
+    <string name="action_start_service">Bắt đầu chạy nền</string>
+    <string name="action_stop_service">Dừng dịch vụ</string>
+    <string name="action_send_now">Gửi ngay</string>
+    <string name="action_open_map">Mở bản đồ</string>
+    <string name="action_grant_permission">Cấp quyền</string>
+    <string name="action_save">Lưu cấu hình</string>
+    <string name="action_reset_template">Khôi phục mặc định</string>
+    <string name="action_clear_logs">Xóa lịch sử</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_confirm">Xác nhận</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_copy">Sao chép</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Theo dõi vị trí nền</string>
+    <string name="notification_channel_desc">Hiển thị trạng thái gửi vị trí định kỳ tới Zalo Bot</string>
+    <string name="notification_title_running">LocPing đang chạy nền</string>
+    <string name="notification_action_send_now">Gửi ngay</string>
+    <string name="notification_action_stop">Dừng</string>
+
+    <!-- Permissions -->
+    <string name="permission_location_title">Cần quyền truy cập vị trí</string>
+    <string name="permission_location_desc">LocPing sử dụng vị trí GPS để tạo tọa độ và gửi định kỳ tới Zalo Bot API do bạn cấu hình khi dịch vụ nền đang bật.</string>
+    <string name="permission_notification_title">Cần quyền hiển thị thông báo</string>
+    <string name="permission_notification_desc">Giúp hiển thị thông báo trạng thái khi dịch vụ gửi vị trí chạy nền (yêu cầu của Android 13+).</string>
+    <string name="permission_denied_message">Vui lòng cấp quyền vị trí trong Cài đặt ứng dụng để gửi tọa độ.</string>
+
+    <!-- Metrics -->
+    <string name="metric_sent_today">Đã gửi hôm nay</string>
+    <string name="metric_failed_total">Lỗi gửi</string>
+    <string name="metric_accuracy">Độ chính xác</string>
+    <string name="next_ping_label">Lần gửi tiếp theo</string>
+    <string name="recent_activity">Hoạt động gần đây</string>
+    <string name="view_all">Xem tất cả</string>
+
+    <!-- Template Studio -->
+    <string name="template_screen_title">Tùy chỉnh mẫu tin</string>
+    <string name="template_preview_title">Xem trước tin nhắn Zalo</string>
+    <string name="template_preview_badge">Xem trước</string>
+    <string name="template_presets_label">Chọn nhanh mẫu</string>
+    <string name="template_variables_label">Chèn biến động (chạm để thêm)</string>
+    <string name="template_editor_label">Nội dung mẫu tin nhắn</string>
+    <string name="template_saved">Đã lưu mẫu tin nhắn</string>
+    <string name="template_reset_done">Đã khôi phục mẫu mặc định</string>
+
+    <!-- Logs -->
+    <string name="logs_screen_title">Lịch sử gửi vị trí</string>
+    <string name="logs_filter_all">Tất cả</string>
+    <string name="logs_filter_success">Thành công</string>
+    <string name="logs_filter_failed">Thất bại</string>
+    <string name="logs_empty_title">Chưa có lịch sử gửi nào</string>
+    <string name="logs_empty_desc">Bấm \"Gửi ngay\" hoặc bật dịch vụ nền để gửi bản tin vị trí đầu tiên tới Zalo Bot.</string>
+    <string name="logs_clear_confirm_title">Xóa toàn bộ lịch sử?</string>
+    <string name="logs_clear_confirm_desc">Thao tác này sẽ xóa vĩnh viễn tất cả bản ghi đã gửi trên thiết bị.</string>
+    <string name="logs_cleared">Đã xóa lịch sử gửi</string>
+    <string name="logs_detail_title">Chi tiết lần gửi</string>
+
+    <!-- Settings -->
+    <string name="settings_screen_title">Cấu hình API &amp; Lịch gửi</string>
+    <string name="settings_api_section">Kết nối Zalo Bot API</string>
+    <string name="settings_api_url_label">Bot API Endpoint (sendMessage)</string>
+    <string name="settings_chat_id_label">Chat ID nhận tin</string>
+    <string name="settings_staff_label">Tên / Email nhân viên ({staff})</string>
+    <string name="settings_schedule_section">Chu kỳ &amp; độ chính xác</string>
+    <string name="settings_interval_label">Tần suất gửi nền</string>
+    <string name="settings_high_accuracy_label">Ưu tiên GPS chính xác cao</string>
+    <string name="settings_high_accuracy_desc">Tọa độ sát hơn nhưng có thể dùng thêm pin</string>
+    <string name="settings_battery_section">Tối ưu chạy nền ổn định</string>
+    <string name="settings_battery_tip">Trên Android, một số hãng (Xiaomi, Oppo, Samsung) có thể hạn chế dịch vụ nền. Bạn nên đặt chế độ pin cho LocPing là \"Không hạn chế\" để gửi đúng mỗi 10 phút.</string>
+    <string name="settings_battery_btn">Mở cài đặt tối ưu pin</string>
+    <string name="settings_app_info_btn">Mở cài đặt ứng dụng</string>
+    <string name="settings_saved">Đã lưu cấu hình API &amp; lịch gửi</string>
+    <string name="settings_invalid_url">URL API phải bắt đầu bằng http:// hoặc https://</string>
+    <string name="settings_invalid_chat_id">Chat ID không được để trống</string>
+
+    <!-- Misc -->
+    <string name="cd_toggle_visibility">Ẩn hoặc hiện URL token</string>
+    <string name="cd_hero_background">Nền radar theo dõi vị trí</string>
+    <string name="cd_empty_logs_art">Minh họa chưa có nhật ký gửi</string>
+    <string name="copied_to_clipboard">Đã sao chép vào bộ nhớ tạm</string>
+</resources>
