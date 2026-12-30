@@ -62,6 +62,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.service.LocationTrackingService
+import com.example.service.TrackingResume
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.LogsScreen
 import com.example.ui.screens.SettingsScreen
@@ -156,6 +157,33 @@ fun LocPingApp(container: AppContainer) {
     var hasNotificationPerm by remember { mutableStateOf(context.hasNotificationPermission()) }
     var pendingStartAfterPermission by remember { mutableStateOf(false) }
 
+    var explainBoot by remember { mutableStateOf(false) }
+    fun startTracking() {
+        LocationTrackingService.start(context)
+        val resume = TrackingResume(context)
+        explainBoot = resume.enabled && !resume.hasPermission()
+    }
+
+    if (explainBoot) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { explainBoot = false },
+            title = { Text("Chưa thể tự chạy sau khi khởi động máy") },
+            text = { Text("Để tự gửi vị trí khi app chưa mở, vào Quyền → Vị trí → Luôn cho phép. Bạn vẫn có thể chạy thủ công.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    explainBoot = false
+                    context.startActivity(android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:${context.packageName}"),
+                    ))
+                }) { Text("Mở cài đặt") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { explainBoot = false }) { Text("Để sau") }
+            },
+        )
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
     ) {
@@ -165,7 +193,7 @@ fun LocPingApp(container: AppContainer) {
         if (pendingStartAfterPermission) {
             pendingStartAfterPermission = false
             if (hasLocationPerm) {
-                LocationTrackingService.start(context)
+                startTracking()
             } else {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(context.getString(R.string.permission_denied_message))
@@ -186,7 +214,7 @@ fun LocPingApp(container: AppContainer) {
         }
         if (perms.isEmpty()) {
             if (startServiceOnGrant) {
-                LocationTrackingService.start(context)
+                startTracking()
             }
         } else {
             pendingStartAfterPermission = startServiceOnGrant

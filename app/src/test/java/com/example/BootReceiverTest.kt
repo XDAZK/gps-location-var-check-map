@@ -3,6 +3,7 @@ package com.example
 import android.Manifest
 import android.app.Application
 import android.content.Intent
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.example.service.BootReceiver
 import com.example.service.LocationTrackingService
@@ -37,9 +38,10 @@ class BootReceiverTest {
         state.setEnabled(false)
         assertNull(boot())
         state.setEnabled(true)
+        Settings.Global.putInt(app.contentResolver, Settings.Global.BOOT_COUNT, 10)
         state.setStopped(true)
         assertNull(boot())
-        state.setStopped(false)
+        Settings.Global.putInt(app.contentResolver, Settings.Global.BOOT_COUNT, 11)
         assertEquals(LocationTrackingService.ACTION_START, boot()?.action)
     }
 }

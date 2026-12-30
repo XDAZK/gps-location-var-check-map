@@ -421,11 +421,13 @@ private fun BootResumeCard(
     val context = LocalContext.current
     val resume = remember(context) { TrackingResume(context) }
     var enabled by remember { mutableStateOf(resume.enabled) }
+    var bootStatus by remember { mutableStateOf(resume.status()) }
     var permitted by remember { mutableStateOf(resume.hasPermission()) }
     val background = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         permitted = resume.hasPermission()
     }
     LifecycleResumeEffect(context) {
+        bootStatus = resume.status()
         permitted = resume.hasPermission()
         onPauseOrDispose { }
     }
@@ -444,9 +446,12 @@ private fun BootResumeCard(
                 })
             }
             Text(
-                "Tự gửi vị trí trong nền sau khi mở khóa máy. Nếu đã bấm Dừng, hãy bấm Bắt đầu để chạy lại.",
+                "Tự gửi vị trí trong nền sau khi mở khóa máy. Bấm Dừng chỉ dừng đến lần khởi động máy tiếp theo.",
                 style = MaterialTheme.typography.bodySmall,
             )
+            if (enabled) {
+                Text(bootStatus, style = MaterialTheme.typography.bodySmall)
+            }
             if (enabled && !permitted) {
                 Text(
                     "Chưa thể tự chạy. Trong Quyền → Vị trí, chọn “Luôn cho phép”.",

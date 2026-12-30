@@ -45,12 +45,19 @@ class LocationTrackingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val resume = TrackingResume(this)
+        val fromBoot = intent?.getBooleanExtra(EXTRA_BOOT, false) == true
+        if (fromBoot && (!resume.enabled || resume.stopped || !resume.hasPermission())) {
+            resume.record("Đã hủy tự chạy do quyền hoặc trạng thái thay đổi.")
+            if (trackingJob == null) stopSelf(startId)
+            return START_NOT_STICKY
+        }
         if (intent?.action == ACTION_STOP || (intent?.action != ACTION_START && resume.stopped)) {
             resume.setStopped(true)
             stopTracking()
             return START_NOT_STICKY
         }
-        if (!ensureForeground()) return START_NOT_STICKY
+        if (!ensureForeground(fromBoot)) return START_NOT_STICKY
+        if (fromBoot) resume.record("Đã khởi chạy dịch vụ GPS. Xem Nhật ký để kiểm tra kết quả gửi.")
         resume.setStopped(false)
         when (intent?.action) {
             ACTION_SEND_NOW -> {
@@ -83,7 +90,7 @@ class LocationTrackingService : Service() {
         super.onDestroy()
     }
 
-    private fun ensureForeground(): Boolean {
+    private fun ensureForeground(fromBoot: Boolean): Boolean {
         val notification = buildNotification(
             contentText = "Đang chuẩn bị gửi vị trí...",
         )
@@ -96,6 +103,7 @@ class LocationTrackingService : Service() {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType)
             return true
         } catch (e: RuntimeException) {
+            if (fromBoot) TrackingResume(this).record("Không thể chạy GPS: ${e.javaClass.simpleName}")
             android.util.Log.w("LocationTracking", "Foreground start failed", e)
             stopTracking()
             return false
@@ -266,9 +274,12 @@ class LocationTrackingService : Service() {
         const val ACTION_STOP = "com.example.action.STOP_TRACKING"
         const val ACTION_SEND_NOW = "com.example.action.SEND_NOW"
 
-        fun start(context: Context) {
+        private const val EXTRA_BOOT = "from_boot"
+
+        fun start(context: Context, fromBoot: Boolean = false) {
             val intent = Intent(context, LocationTrackingService::class.java).apply {
                 action = ACTION_START
+                putExtra(EXTRA_BOOT, fromBoot)
             }
             ContextCompat.startForegroundService(context, intent)
         }
