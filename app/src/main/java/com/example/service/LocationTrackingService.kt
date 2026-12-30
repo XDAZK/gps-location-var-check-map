@@ -44,14 +44,16 @@ class LocationTrackingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val resume = TrackingResume(this)
+        if (intent?.action == ACTION_STOP || (intent?.action != ACTION_START && resume.stopped)) {
+            resume.setStopped(true)
+            stopTracking()
+            return START_NOT_STICKY
+        }
+        if (!ensureForeground()) return START_NOT_STICKY
+        resume.setStopped(false)
         when (intent?.action) {
-            ACTION_STOP -> {
-                stopTracking()
-                return START_NOT_STICKY
-            }
-
             ACTION_SEND_NOW -> {
-                ensureForeground()
                 serviceScope.launch {
                     runPingWithWakeLock("Thủ công (Thông báo)")
                     updateNotificationFromState()
@@ -63,7 +65,6 @@ class LocationTrackingService : Service() {
             }
 
             else -> {
-                ensureForeground()
                 if (trackingJob == null || trackingJob?.isActive != true) {
                     startTrackingLoop()
                 }
@@ -82,7 +83,7 @@ class LocationTrackingService : Service() {
         super.onDestroy()
     }
 
-    private fun ensureForeground() {
+    private fun ensureForeground(): Boolean {
         val notification = buildNotification(
             contentText = "Đang chuẩn bị gửi vị trí...",
         )
@@ -93,10 +94,11 @@ class LocationTrackingService : Service() {
         }
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType)
-        } catch (_: SecurityException) {
+            return true
+        } catch (e: RuntimeException) {
+            android.util.Log.w("LocationTracking", "Foreground start failed", e)
             stopTracking()
-        } catch (_: Exception) {
-            stopTracking()
+            return false
         }
     }
 

@@ -341,6 +341,11 @@ fun LocPingApp(container: AppContainer) {
                     composable(ROUTE_SETTINGS) {
                         SettingsScreen(
                             uiState = uiState,
+                            hasLocationPermission = hasLocationPerm,
+                            onRequestPermissions = { requestNeededPermissions(startServiceOnGrant = false) },
+                            onShowMessage = { msg ->
+                                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+                            },
                             onSaveSettings = viewModel::saveSettings,
                         )
                     }

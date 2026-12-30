@@ -1,5 +1,13 @@
 package com.example.ui.screens
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.example.service.TrackingResume
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -66,6 +74,9 @@ import com.example.ui.viewmodel.MainUiState
 @Composable
 fun SettingsScreen(
     uiState: MainUiState,
+    hasLocationPermission: Boolean,
+    onRequestPermissions: () -> Unit,
+    onShowMessage: (String) -> Unit,
     onSaveSettings: (apiUrl: String, chatId: String, staffName: String, intervalMinutes: Int, highAccuracy: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,6 +127,10 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+
+            item {
+                BootResumeCard(hasLocationPermission, onRequestPermissions, onShowMessage)
             }
 
             // API connection section
@@ -393,6 +408,61 @@ fun SettingsScreen(
             }
 
             item { Spacer(modifier = Modifier.height(8.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun BootResumeCard(
+    hasLocationPermission: Boolean,
+    requestLocation: () -> Unit,
+    showMessage: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val resume = remember(context) { TrackingResume(context) }
+    var enabled by remember { mutableStateOf(resume.enabled) }
+    var permitted by remember { mutableStateOf(resume.hasPermission()) }
+    val background = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        permitted = resume.hasPermission()
+    }
+    LifecycleResumeEffect(context) {
+        permitted = resume.hasPermission()
+        onPauseOrDispose { }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Tự chạy sau khi khởi động lại máy",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Switch(checked = enabled, onCheckedChange = { checked ->
+                    if (resume.setEnabled(checked)) enabled = checked
+                    else showMessage("Không lưu được tùy chọn tự chạy.")
+                })
+            }
+            Text(
+                "Tự gửi vị trí trong nền sau khi mở khóa máy. Nếu đã bấm Dừng, hãy bấm Bắt đầu để chạy lại.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (enabled && !permitted) {
+                Text(
+                    "Chưa thể tự chạy. Trong Quyền → Vị trí, chọn “Luôn cho phép”.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = {
+                    when {
+                        !hasLocationPermission -> requestLocation()
+                        Build.VERSION.SDK_INT == Build.VERSION_CODES.Q ->
+                            background.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        else -> context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                        )
+                    }
+                }) { Text("Cấp quyền vị trí") }
+            }
         }
     }
 }
