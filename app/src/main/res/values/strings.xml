@@ -74,6 +74,7 @@
     <string name="settings_api_section">Kết nối Zalo Bot API</string>
     <string name="settings_api_url_label">Bot API Endpoint (sendMessage)</string>
     <string name="settings_chat_id_label">Chat ID nhận tin</string>
+    <string name="settings_chat_id_hint">Nhiều người nhận: ngăn cách bằng dấu phẩy hoặc chấm phẩy. VD: 123, 456; 789</string>
     <string name="settings_staff_label">Tên / Email nhân viên ({staff})</string>
     <string name="settings_schedule_section">Chu kỳ &amp; độ chính xác</string>
     <string name="settings_interval_label">Tần suất gửi nền</string>

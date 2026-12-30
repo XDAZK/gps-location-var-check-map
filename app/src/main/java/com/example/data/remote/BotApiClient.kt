@@ -26,13 +26,16 @@ class BotApiClient(
 ) {
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
+    /**
+     * Gửi tới một hoặc nhiều Chat ID. Nhiều ID thì tách bằng dấu phẩy hoặc chấm phẩy,
+     * ví dụ "123, 456; 789" -> gửi lần lượt cho từng người và tổng hợp kết quả.
+     */
     suspend fun sendMessage(
         apiUrl: String,
         chatId: String,
         text: String,
     ): BotSendResult = withContext(Dispatchers.IO) {
         val cleanUrl = apiUrl.trim()
-        val cleanChatId = chatId.trim()
 
         if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
             return@withContext BotSendResult(
@@ -41,7 +44,9 @@ class BotApiClient(
                 summary = "URL API không hợp lệ (cần http:// hoặc https://)",
             )
         }
-        if (cleanChatId.isEmpty()) {
+
+        val ids = parseChatIds(chatId)
+        if (ids.isEmpty()) {
             return@withContext BotSendResult(
                 success = false,
                 httpCode = null,
@@ -49,8 +54,47 @@ class BotApiClient(
             )
         }
 
+        if (ids.size == 1) {
+            return@withContext sendOne(cleanUrl, ids.first(), text)
+        }
+
+        // Nhiều người nhận: gửi lần lượt, tổng hợp lại.
+        val results = ids.map { id -> id to sendOne(cleanUrl, id, text) }
+        val okCount = results.count { it.second.success }
+        val allOk = okCount == ids.size
+        val summary = if (allOk) {
+            "Gửi thành công tới $okCount/${ids.size} người nhận"
+        } else {
+            val failDetail = results
+                .filter { !it.second.success }
+                .joinToString("; ") { "${it.first}: ${it.second.summary}" }
+            "Gửi $okCount/${ids.size} người. Lỗi: $failDetail"
+        }
+        // Lấy mã HTTP của lỗi đầu tiên nếu có, ngược lại của người đầu tiên.
+        val httpCode = results.firstOrNull { !it.second.success }?.second?.httpCode
+            ?: results.first().second.httpCode
+
+        BotSendResult(
+            success = allOk,
+            httpCode = httpCode,
+            summary = summary.take(300),
+        )
+    }
+
+    /** Tách chuỗi Chat ID bằng dấu phẩy/chấm phẩy/xuống dòng, bỏ trùng và khoảng trắng. */
+    private fun parseChatIds(raw: String): List<String> =
+        raw.split(',', ';', '\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+    private suspend fun sendOne(
+        cleanUrl: String,
+        chatId: String,
+        text: String,
+    ): BotSendResult = withContext(Dispatchers.IO) {
         val payload = JSONObject().apply {
-            put("chat_id", cleanChatId)
+            put("chat_id", chatId)
             put("text", text)
         }.toString()
 

@@ -173,6 +173,9 @@ fun SettingsScreen(
                             leadingIcon = {
                                 Icon(Icons.Outlined.Tag, contentDescription = null)
                             },
+                            supportingText = {
+                                Text(stringResource(R.string.settings_chat_id_hint))
+                            },
                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                 fontFamily = JetBrainsMonoFontFamily,
                             ),
