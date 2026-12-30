@@ -22,6 +22,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "" # tránh gói "tools" đã lỗi thời; AGP tự tải SDK cần thiết khi build
 
       - uses: gradle/actions/setup-gradle@v4
 
