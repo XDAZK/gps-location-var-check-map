@@ -26,11 +26,11 @@ data class LocationPayloadData(
     val batteryPercent: Int? = null,
     val countToday: Int = 1,
     val mode: String = "Tự động (Mỗi 10 phút)",
-    val staffName: String = "doanpx1@hdbank.com.vn",
+    val staffName: String = "NAM THẦN",
 )
 
 object MessageTemplateEngine {
-    const val DEFAULT_STAFF = "doanpx1@hdbank.com.vn"
+    const val DEFAULT_STAFF = "NAM THẦN"
 
     val DEFAULT_TEMPLATE = """
 📍 [LOCATION] BÁO CÁO VỊ TRÍ ĐỊNH KỲ
