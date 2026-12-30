@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LocPing</string>
+    <string name="app_name">Lịch</string>
     <string name="app_subtitle">Báo cáo vị trí tự động qua Bot</string>
 
     <!-- Navigation -->
